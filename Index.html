@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f2942" />
+  <title>إدارة آليات المعبر</title>
+  <style>
+    :root {
+      --primary: #0f2942;
+      --primary-light: #1b446d;
+      --accent: #0ea5e9;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 82px;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.82rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-page {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-card .value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-card .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .btn {
+      grid-column: 1 / -1;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      margin-top: 4px;
+    }
+
+    .btn:active {
+      opacity: 0.9;
+    }
+
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-info h3 {
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+    }
+
+    .item-info p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-in { background: var(--success-bg); color: var(--success); }
+    .badge-out { background: var(--danger-bg); color: var(--danger); }
+    .badge-warn { background: var(--warning-bg); color: var(--warning); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn .icon {
+      font-size: 1.25rem;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: #f1f5f9;
+      border-top: 3px solid var(--primary);
+    }
+
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>نظام إدارة آليات المعبر</h1>
+    <p id="pageSubtitle">حركة الآليات • المستودع • المحروقات • الصيانة</p>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. حركة الآليات -->
+    <section id="vehicles" class="tab-page active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="value" id="vInCount">0</div>
+          <div class="label">آليات داخل المعبر</div>
+        </div>
+        <div class="stat-card">
+          <div class="value" id="vOutCount">0</div>
+          <div class="label">آليات في مهمة بالخارج</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>تسجيل حركة آلية</h2>
+        <form id="vehicleForm" class="form-grid">
+          <div class="form-group">
+            <label>رقم اللوحة</label>
+            <input type="text" id="vPlate" placeholder="مثال: 12345" required />
+          </div>
+          <div class="form-group">
+            <label>نوع الآلية</label>
+            <input type="text" id="vType" placeholder="مثال: بيك أب / رافعة" required />
+          </div>
+          <div class="form-group">
+            <label>اسم السائق</label>
+            <input type="text" id="vDriver" placeholder="اسم السائق" required />
+          </div>
+          <div class="form-group">
+            <label>نوع الحركة</label>
+            <select id="vStatus">
+              <option value="خروج">خروج بمهمة</option>
+              <option value="دخول">دخول للمعبر</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>قراءة العداد (كم)</label>
+            <input type="number" id="vOdo" placeholder="مثال: 45200" required />
+          </div>
+          <div class="form-group">
+            <label>الغرض / الوجهة</label>
+            <input type="text" id="vNote" placeholder="مثال: نقل معدات" />
+          </div>
+          <button type="submit" class="btn">حفظ الحركة</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>سجل حركة الآليات</h2>
+        <div id="vehicleList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 2. جرد المستودع -->
+    <section id="warehouse" class="tab-page">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="value" id="wTotalOps">0</div>
+          <div class="label">إجمالي الحركات</div>
+        </div>
+        <div class="stat-card">
+          <div class="value" id="wTotalQty">0</div>
+          <div class="label">الرصيد الكلي (قطع)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>إدخال / إخراج مادة</h2>
+        <form id="warehouseForm" class="form-grid">
+          <div class="form-group">
+            <label>اسم المادة</label>
+            <input type="text" id="wItem" placeholder="مثال: فلتر زيت" required />
+          </div>
+          <div class="form-group">
+            <label>نوع الحركة</label>
+            <select id="wType">
+              <option value="إدخال">إدخال (توريد للمستودع)</option>
+              <option value="إخراج">إخراج (صرف لمادة/آلية)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>الكمية</label>
+            <input type="number" id="wQty" min="1" placeholder="مثال: 5" required />
+          </div>
+          <div class="form-group">
+            <label>المستلم / المصدر</label>
+            <input type="text" id="wPerson" placeholder="مثال: ورشة الصيانة" required />
+          </div>
+          <button type="submit" class="btn">تسجيل حركة المستودع</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>سجل جرد المستودع</h2>
+        <div id="warehouseList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 3. حركة الوقود -->
+    <section id="fuel" class="tab-page">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="value" id="fDiesel">0 لتر</div>
+          <div class="label">رصيد الديزل / المازوت</div>
+        </div>
+        <div class="stat-card">
+          <div class="value" id="fPetrol">0 لتر</div>
+          <div class="label">رصيد البنزين</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>تسجيل حركة وقود</h2>
+        <form id="fuelForm" class="form-grid">
+          <div class="form-group">
+            <label>نوع الوقود</label>
+            <select id="fKind">
+              <option value="ديزل">ديزل / مازوت</option>
+              <option value="بنزين">بنزين</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>نوع الحركة</label>
+            <select id="fType">
+              <option value="إخراج">إخراج (تعبئة آلية)</option>
+              <option value="إدخال">إدخال (توريد خزان)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>الكمية (باللتر)</label>
+            <input type="number" id="fQty" min="1" placeholder="مثال: 50" required />
+          </div>
+          <div class="form-group">
+            <label>الآلية / رقم الفاتورة</label>
+            <input type="text" id="fTarget" placeholder="مثال: لوحة 12345" required />
+          </div>
+          <button type="submit" class="btn">حفظ حركة الوقود</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>سجل المحروقات</h2>
+        <div id="fuelList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 4. الصيانة الدورية -->
+    <section id="maintenance" class="tab-page">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="value" id="mCount">0</div>
+          <div class="label">عمليات الصيانة المسجلة</div>
+        </div>
+        <div class="stat-card">
+          <div class="value" id="mCost">0</div>
+          <div class="label">إجمالي التكاليف</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>تسجيل صيانة آلية</h2>
+        <form id="maintenanceForm" class="form-grid">
+          <div class="form-group">
+            <label>الآلية / رقم اللوحة</label>
+            <input type="text" id="mVehicle" placeholder="مثال: بيك أب 12345" required />
+          </div>
+          <div class="form-group">
+            <label>نوع الصيانة</label>
+            <select id="mService">
+              <option value="تغيير زيت">تغيير زيت</option>
+              <option value="تغيير فلاتر">تغيير فلاتر</option>
+              <option value="غسيل وتشحيم">غسيل وتشحيم</option>
+              <option value="إصلاح أعطال">إصلاح أعطال</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>العداد الحالي (كم)</label>
+            <input type="number" id="mOdo" placeholder="مثال: 45500" required />
+          </div>
+          <div class="form-group">
+            <label>التكلفة</label>
+            <input type="number" id="mCostInput" min="0" placeholder="مثال: 25" required />
+          </div>
+          <div class="form-group full">
+            <label>موعد الصيانة القادمة / ملاحظات</label>
+            <input type="text" id="mNext" placeholder="مثال: بعد 5000 كم أو بعد شهر" required />
+          </div>
+          <button type="submit" class="btn">حفظ الصيانة</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>سجل الصيانة الدورية</h2>
+        <div id="maintenanceList" class="list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="vehicles">
+      <span class="icon">🚚</span>
+      <span>الآليات</span>
+    </button>
+    <button class="nav-btn" data-tab="warehouse">
+      <span class="icon">📦</span>
+      <span>المستودع</span>
+    </button>
+    <button class="nav-btn" data-tab="fuel">
+      <span class="icon">⛽</span>
+      <span>الوقود</span>
+    </button>
+    <button class="nav-btn" data-tab="maintenance">
+      <span class="icon">🛠️</span>
+      <span>الصيانة</span>
+    </button>
+  </nav>
+
+  <script>
+    const state = JSON.parse(localStorage.getItem('borderAppData')) || {
+      vehicles: [
+        { plate: '45102', type: 'بيك أب', driver: 'أحمد خالد', status: 'دخول', odo: '42100', note: 'داخل الكراج', date: 'اليوم' }
+      ],
+      warehouse: [
+        { item: 'فلتر زيت أصلي', type: 'إدخال', qty: 10, person: 'توريد رئيسي', date: 'اليوم' }
+      ],
+      fuel: [
+        { kind: 'ديزل', type: 'إدخال', qty: 500, target: 'فاتورة #101', date: 'اليوم' },
+        { kind: 'بنزين', type: 'إدخال', qty: 200, target: 'فاتورة #102', date: 'اليوم' }
+      ],
+      maintenance: [
+        { vehicle: 'بيك أب 45102', service: 'تغيير زيت', odo: '42000', cost: 30, next: 'عند 47000 كم', date: 'اليوم' }
+      ]
+    };
+
+    function save() {
+      localStorage.setItem('borderAppData', JSON.stringify(state));
+      renderAll();
+    }
+
+    function nowDate() {
+      return new Date().toLocaleDateString('ar-SY');
+    }
+
+    // التنقل بين الواجهات الأربع
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // 1. إضافة حركة آلية
+    document.getElementById('vehicleForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.vehicles.unshift({
+        plate: vPlate.value, type: vType.value, driver: vDriver.value,
+        status: vStatus.value, odo: vOdo.value, note: vNote.value || '—', date: nowDate()
+      });
+      e.target.reset();
+      save();
+    });
+
+    // 2. إضافة حركة مستودع
+    document.getElementById('warehouseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.warehouse.unshift({
+        item: wItem.value, type: wType.value, qty: Number(wQty.value),
+        person: wPerson.value, date: nowDate()
+      });
+      e.target.reset();
+      save();
+    });
+
+    // 3. إضافة حركة وقود
+    document.getElementById('fuelForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.fuel.unshift({
+        kind: fKind.value, type: fType.value, qty: Number(fQty.value),
+        target: fTarget.value, date: nowDate()
+      });
+      e.target.reset();
+      save();
+    });
+
+    // 4. إضافة صيانة
+    document.getElementById('maintenanceForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.maintenance.unshift({
+        vehicle: mVehicle.value, service: mService.value, odo: mOdo.value,
+        cost: Number(mCostInput.value), next: mNext.value, date: nowDate()
+      });
+      e.target.reset();
+      save();
+    });
+
+    function renderAll() {
+      // الآليات
+      const vIn = state.vehicles.filter(v => v.status === 'دخول').length;
+      const vOut = state.vehicles.filter(v => v.status === 'خروج').length;
+      document.getElementById('vInCount').textContent = vIn;
+      document.getElementById('vOutCount').textContent = vOut;
+      document.getElementById('vehicleList').innerHTML = state.vehicles.map(v => `
+        <div class="item">
+          <div class="item-info">
+            <h3>${v.type} - لوحة ${v.plate}</h3>
+            <p>السائق: ${v.driver} | العداد: ${v.odo} كم | ${v.note} (${v.date})</p>
+          </div>
+          <span class="badge ${v.status === 'دخول' ? 'badge-in' : 'badge-out'}">${v.status}</span>
+        </div>
+      `).join('');
+
+      // المستودع
+      const wTotal = state.warehouse.reduce((acc, i) => acc + (i.type === 'إدخال' ? i.qty : -i.qty), 0);
+      document.getElementById('wTotalOps').textContent = state.warehouse.length;
+      document.getElementById('wTotalQty').textContent = wTotal;
+      document.getElementById('warehouseList').innerHTML = state.warehouse.map(w => `
+        <div class="item">
+          <div class="item-info">
+            <h3>${w.item} (${w.qty} قطعة)</h3>
+            <p>${w.person} | ${w.date}</p>
+          </div>
+          <span class="badge ${w.type === 'إدخال' ? 'badge-in' : 'badge-out'}">${w.type}</span>
+        </div>
+      `).join('');
+
+      // الوقود
+      const diesel = state.fuel.filter(f => f.kind === 'ديزل').reduce((a, f) => a + (f.type === 'إدخال' ? f.qty : -f.qty), 0);
+      const petrol = state.fuel.filter(f => f.kind === 'بنزين').reduce((a, f) => a + (f.type === 'إدخال' ? f.qty : -f.qty), 0);
+      document.getElementById('fDiesel').textContent = diesel + ' لتر';
+      document.getElementById('fPetrol').textContent = petrol + ' لتر';
+      document.getElementById('fuelList').innerHTML = state.fuel.map(f => `
+        <div class="item">
+          <div class="item-info">
+            <h3>${f.kind} - ${f.qty} لتر</h3>
+            <p>${f.target} | ${f.date}</p>
+          </div>
+          <span class="badge ${f.type === 'إدخال' ? 'badge-in' : 'badge-out'}">${f.type}</span>
+        </div>
+      `).join('');
+
+      // الصيانة
+      const totalCost = state.maintenance.reduce((a, m) => a + m.cost, 0);
+      document.getElementById('mCount').textContent = state.maintenance.length;
+      document.getElementById('mCost').textContent = totalCost;
+      document.getElementById('maintenanceList').innerHTML = state.maintenance.map(m => `
+        <div class="item">
+          <div class="item-info">
+            <h3>${m.vehicle} — ${m.service}</h3>
+            <p>العداد: ${m.odo} كم | التكلفة: ${m.cost} | القادمة: ${m.next}</p>
+          </div>
+          <span class="badge badge-warn">صيانة</span>
+        </div>
+      `).join('');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
